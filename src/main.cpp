@@ -35,6 +35,7 @@ int main() {
 
     {
         CharacterAssets assets;
+        AudioAssets audio;
 
         std::mt19937 rng{std::random_device{}()};
     std::vector<Orb> orbs;
@@ -49,6 +50,11 @@ int main() {
     while (!WindowShouldClose()) {
         const float dt = GetFrameTime();
 
+        audio.update();
+        if(IsKeyPressed(KEY_M)){
+            audio.toggleMute();
+        }
+
         const float dropRadius = getSpec(currentTier).radius;
         const float dropX = std::clamp(GetMousePosition().x, kBoxLeft + dropRadius, kBoxRight - dropRadius);
 
@@ -60,10 +66,16 @@ int main() {
                 currentTier = nextTierOrb;
                 nextTierOrb = pickDropTier(rng);
                 dropCooldown = kDropCooldownSec;
+                audio.startBgmOnce();
+                audio.playDrop();
             }
 
             stepPhysics(orbs, 980.0f, dt, kBoxLeft, kBoxRight, kFloorY, 0.5f);
-            score += mergeOrbs(orbs);
+            const int gained = mergeOrbs(orbs);
+            if(gained > 0){
+                score += gained;
+                audio.playMerge();
+            }
 
             if(isOverflowing(orbs, kDangerY)){
                 overflowTimer += dt;
@@ -90,7 +102,7 @@ int main() {
 
         DrawText(TextFormat("Score: %d", score), 24, 24, 28, WHITE);
 
-        // Danger line (turns bright red while overflowing)
+        
         const Color dangerColor = (overflowTimer > 0.0f) ? Color{255, 70, 70, 220} : Color{255, 90, 90, 90};
         DrawLine(static_cast<int>(kBoxLeft), static_cast<int>(kDangerY),
                  static_cast<int>(kBoxRight), static_cast<int>(kDangerY), dangerColor);
