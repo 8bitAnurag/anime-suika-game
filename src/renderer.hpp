@@ -29,6 +29,13 @@ public:
                 }
             }
         }
+
+        if (FileExists("assets/platform.png")) {
+            platform_ = LoadTexture("assets/platform.png");
+            if (IsTextureValid(platform_)) {
+                SetTextureFilter(platform_, TEXTURE_FILTER_BILINEAR);
+            }
+        }
     }
 
     ~CharacterAssets() {
@@ -38,6 +45,9 @@ public:
                 // Inputs: (Texture2D)
                 UnloadTexture(tex);
             }
+        }
+        if (IsTextureValid(platform_)) {
+            UnloadTexture(platform_);
         }
     }
 
@@ -61,8 +71,30 @@ public:
         }
     }
 
+    void drawPlatform(float leftX, float rightX, float floorY) const {
+        if (IsTextureValid(platform_)) {
+            constexpr float kShaftSpanFrac = 0.69f;
+            constexpr float kShaftTopFrac = 0.5127f;
+            constexpr float kLeftLeadPx = 14.0f;
+
+            const float shaftWidth = (rightX - leftX) + kLeftLeadPx;
+            const float drawW = shaftWidth / kShaftSpanFrac;
+            const float drawH = drawW * (static_cast<float>(platform_.height) / static_cast<float>(platform_.width));
+            const float drawX = leftX - kLeftLeadPx;
+            const float drawY = floorY - drawH * kShaftTopFrac;
+
+            const Rectangle src{0.0f, 0.0f, static_cast<float>(platform_.width), static_cast<float>(platform_.height)};
+            const Rectangle dst{drawX, drawY, drawW, drawH};
+            DrawTexturePro(platform_, src, dst, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+        } else {
+            DrawRectangle(static_cast<int>(leftX), static_cast<int>(floorY),
+                          static_cast<int>(rightX - leftX), 12, Color{230, 195, 115, 255});
+        }
+    }
+
 private:
     std::array<Texture2D, kTierCount> textures_{};
+    Texture2D platform_{};
 };
 
 class AudioAssets {

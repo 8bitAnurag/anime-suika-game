@@ -14,11 +14,20 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
+FetchContent_Declare(
+    raygui
+    GIT_REPOSITORY https://github.com/raysan5/raygui.git
+    GIT_TAG 5.0
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(raygui)
+
 add_executable(anime_suika
     src/main.cpp
 )
 
 target_link_libraries(anime_suika PRIVATE raylib)
+target_include_directories(anime_suika SYSTEM PRIVATE ${raygui_SOURCE_DIR}/src)
 target_compile_options(anime_suika PRIVATE -Wall -Wextra -Wpedantic)
 
 if(MINGW)

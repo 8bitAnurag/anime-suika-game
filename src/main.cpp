@@ -21,12 +21,12 @@ inline Character pickDropTier(std::mt19937& rng) {
 
 int main() {
     constexpr int kScreenWidth = 800;
-    constexpr int kScreenHeight = 700;
+    constexpr int kScreenHeight = 745;
     constexpr float kBoxLeft = 200.0f;
     constexpr float kBoxRight = 600.0f;
-    constexpr float kFloorY = 650.0f;
-    constexpr float kDropY = 90.0f;
-    constexpr float kDangerY = 140.0f;
+    constexpr float kFloorY = 620.0f;
+    constexpr float kDropY = 85.0f;
+    constexpr float kDangerY = 135.0f;
     constexpr float kDropCooldownSec = 0.45f;
     constexpr float kOverflowGraceSec = 1.5f;
 
@@ -106,6 +106,9 @@ int main() {
         const Color dangerColor = (overflowTimer > 0.0f) ? Color{255, 70, 70, 220} : Color{255, 90, 90, 90};
         DrawLine(static_cast<int>(kBoxLeft), static_cast<int>(kDangerY),
                  static_cast<int>(kBoxRight), static_cast<int>(kDangerY), dangerColor);
+
+        // Dragon Slayer sword platform (side boundaries stay invisible)
+        assets.drawPlatform(kBoxLeft, kBoxRight, kFloorY);
 
         DrawText("Next:", 640, 24, 24, WHITE);
         assets.drawOrb(nextTierOrb, Vec2{680.0f, 100.0f});
