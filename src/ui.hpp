@@ -99,10 +99,7 @@ inline void drawEvolutionRing(const CharacterAssets& assets, Vector2 mousePos,
     DrawTriangle(vOut, vIn, vTip, trackColor);
 
     DrawText("EVOLVE", static_cast<int>(center.x) - MeasureText("EVOLVE", 16) / 2,
-             static_cast<int>(center.y) - 16, 16, Color{225, 178, 102, 255});
-    const char* powerSub = "Weak -> Strong";
-    DrawText(powerSub, static_cast<int>(center.x) - MeasureText(powerSub, 11) / 2,
-             static_cast<int>(center.y) + 4, 11, Color{255, 242, 214, 210});
+             static_cast<int>(center.y) - 8, 16, Color{225, 178, 102, 255});
 
     // Place Gojo (0) at -45 deg clockwise around to Zeno (9) at 236 deg
     constexpr float kFirstIconDeg = -45.0f;
@@ -163,12 +160,12 @@ inline void drawCharactersBox(const CharacterAssets& assets, Vector2 mousePos,
         assets.drawOrbIcon(c, Vec2{iconCenter.x, iconCenter.y}, kIconRadius);
     }
 
-    // Power-order indicator bar ("Weakest  --->  Strongest") at bottom of Characters box
+    // Power-order indicator bar ("Strong  --->  Strongest") at bottom of Characters box
     const Color barGold{225, 178, 102, 235};
-    DrawText("Weakest", 744, 369, 13, barGold);
+    DrawText("Strong", 746, 369, 13, barGold);
     const int strongW = MeasureText("Strongest", 13);
     DrawText("Strongest", 968 - strongW, 369, 13, barGold);
-    DrawLine(810, 375, 886, 375, barGold);
+    DrawLine(802, 375, 886, 375, barGold);
     DrawTriangle(Vector2{893.0f, 375.0f}, Vector2{885.0f, 371.0f}, Vector2{885.0f, 379.0f}, barGold);
 }
 
