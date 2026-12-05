@@ -30,10 +30,8 @@
     }
     canvas#canvas {
       display: block;
-      max-width: 98vw;
-      max-height: 94vh;
-      width: auto;
-      height: auto;
+      width: min(96vw, calc(94vh * 1000 / 745));
+      height: calc(min(96vw, calc(94vh * 1000 / 745)) * 745 / 1000);
       outline: none;
     }
     #loading {

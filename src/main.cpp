@@ -104,6 +104,13 @@ inline void runFrame(void* arg) {
 
     BeginDrawing();
     ClearBackground(Color{18, 12, 10, 255});
+
+#ifdef __EMSCRIPTEN__
+    // Scales logical 1000x745 coordinates up to the 2x crisp 2000x1490 WebGL framebuffer.
+    const Camera2D webCam{.offset{0.0f, 0.0f}, .target{0.0f, 0.0f}, .rotation = 0.0f, .zoom = 2.0f};
+    BeginMode2D(webCam);
+#endif
+
     app->assets.drawBackground(GameApp::kScreenWidth, GameApp::kScreenHeight);
 
     std::optional<Character> hoveredTier;
@@ -144,11 +151,24 @@ inline void runFrame(void* arg) {
         DrawText("Press R to Restart", 385, 350, 24, LIGHTGRAY);
     }
 
+#ifdef __EMSCRIPTEN__
+    EndMode2D();
+#endif
+
     EndDrawing();
 }
 
 int main() {
+    SetConfigFlags(FLAG_MSAA_4X_HINT);
+
+#ifdef __EMSCRIPTEN__
+    // Render WebGL at 2x resolution (2000x1490) for crisp visuals on large/HiDPI displays.
+    InitWindow(GameApp::kScreenWidth * 2, GameApp::kScreenHeight * 2, "Anime Suika");
+    // Emscripten GLFW maps CSS clicks to [0..2000, 0..1490]; 0.5x converts back to logical [0..1000, 0..745].
+    SetMouseScale(0.5f, 0.5f);
+#else
     InitWindow(GameApp::kScreenWidth, GameApp::kScreenHeight, "Anime Suika");
+#endif
     SetTargetFPS(60);
     initUiTheme();
 
