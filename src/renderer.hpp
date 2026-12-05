@@ -23,9 +23,13 @@ public:
                 // Checks whether a Texture2D was successfully loaded onto the GPU.
                 // Inputs: (Texture2D)
                 if (IsTextureValid(textures_[i])) {
-                    // Sets how raylib smooths pixels when scaling a texture up/down.
-                    // Inputs: (Texture2D, TextureFilter enum e.g. TEXTURE_FILTER_BILINEAR)
-                    SetTextureFilter(textures_[i], TEXTURE_FILTER_BILINEAR);
+                    // Generates downscaled GPU mipmap levels so small UI icons stay smooth instead of pixelated.
+                    // Inputs: (Texture2D*)
+                    GenTextureMipmaps(&textures_[i]);
+
+                    // Sets how raylib smooths pixels when scaling a texture up/down (trilinear blends mipmaps).
+                    // Inputs: (Texture2D, TextureFilter enum e.g. TEXTURE_FILTER_TRILINEAR)
+                    SetTextureFilter(textures_[i], TEXTURE_FILTER_TRILINEAR);
                 }
             }
         }
@@ -34,6 +38,13 @@ public:
             platform_ = LoadTexture("assets/platform.png");
             if (IsTextureValid(platform_)) {
                 SetTextureFilter(platform_, TEXTURE_FILTER_BILINEAR);
+            }
+        }
+
+        if (FileExists("assets/bg.png")) {
+            bg_ = LoadTexture("assets/bg.png");
+            if (IsTextureValid(bg_)) {
+                SetTextureFilter(bg_, TEXTURE_FILTER_BILINEAR);
             }
         }
     }
@@ -49,52 +60,70 @@ public:
         if (IsTextureValid(platform_)) {
             UnloadTexture(platform_);
         }
+        if (IsTextureValid(bg_)) {
+            UnloadTexture(bg_);
+        }
     }
 
     CharacterAssets(const CharacterAssets&) = delete;
     CharacterAssets& operator=(const CharacterAssets&) = delete;
 
-    void drawOrb(Character tier, Vec2 pos, std::uint8_t alpha = 255, float rotationRad = 0.0f) const {
+    void drawBackground(int screenW, int screenH) const {
+        if (!IsTextureValid(bg_)) {
+            return;
+        }
+        const float imgW = static_cast<float>(bg_.width);
+        const float imgH = static_cast<float>(bg_.height);
+        const float scale = std::max(static_cast<float>(screenW) / imgW,
+                                     static_cast<float>(screenH) / imgH);
+        const float drawW = imgW * scale;
+        const float drawH = imgH * scale;
+        const float drawX = (static_cast<float>(screenW) - drawW) * 0.5f;
+        const float drawY = (static_cast<float>(screenH) - drawH) * 0.5f;
+
+        DrawTexturePro(bg_, Rectangle{0.0f, 0.0f, imgW, imgH},
+                       Rectangle{drawX, drawY, drawW, drawH},
+                       Vector2{0.0f, 0.0f}, 0.0f, Color{225, 215, 205, 255});
+        DrawRectangle(0, 0, screenW, screenH, Color{10, 6, 4, 70});
+    }
+
+    void drawOrbIcon(Character tier, Vec2 pos, float radius, std::uint8_t alpha = 255, float rotationRad = 0.0f) const {
         const CharacterSpec& spec = getSpec(tier);
         const Texture2D& tex = textures_[toIndex(tier)];
 
+        // Solid opaque backing so orbs stay crisp over the Infinity Castle background
+        DrawCircleV(Vector2{pos.x, pos.y}, radius, Color{22, 16, 14, alpha});
+
         if (IsTextureValid(tex)) {
             constexpr float kRadToDeg = 180.0f / 3.14159265f;
-            const float diameter = spec.radius * 2.0f;
+            const float diameter = radius * 2.0f;
             const Rectangle src{0.0f, 0.0f, static_cast<float>(tex.width), static_cast<float>(tex.height)};
             const Rectangle dst{pos.x, pos.y, diameter, diameter};
-            const Vector2 origin{spec.radius, spec.radius};
+            const Vector2 origin{radius, radius};
             DrawTexturePro(tex, src, dst, origin, rotationRad * kRadToDeg, Color{255, 255, 255, alpha});
         } else {
-            DrawCircleV(Vector2{pos.x, pos.y}, spec.radius,
+            DrawCircleV(Vector2{pos.x, pos.y}, radius,
                         Color{spec.accent.r, spec.accent.g, spec.accent.b, alpha});
         }
     }
 
+    void drawOrb(Character tier, Vec2 pos, std::uint8_t alpha = 255, float rotationRad = 0.0f) const {
+        drawOrbIcon(tier, pos, getSpec(tier).radius, alpha, rotationRad);
+    }
+
     void drawPlatform(float leftX, float rightX, float floorY) const {
-        if (IsTextureValid(platform_)) {
-            constexpr float kShaftSpanFrac = 0.69f;
-            constexpr float kShaftTopFrac = 0.5127f;
-            constexpr float kLeftLeadPx = 14.0f;
-
-            const float shaftWidth = (rightX - leftX) + kLeftLeadPx;
-            const float drawW = shaftWidth / kShaftSpanFrac;
-            const float drawH = drawW * (static_cast<float>(platform_.height) / static_cast<float>(platform_.width));
-            const float drawX = leftX - kLeftLeadPx;
-            const float drawY = floorY - drawH * kShaftTopFrac;
-
-            const Rectangle src{0.0f, 0.0f, static_cast<float>(platform_.width), static_cast<float>(platform_.height)};
-            const Rectangle dst{drawX, drawY, drawW, drawH};
-            DrawTexturePro(platform_, src, dst, Vector2{0.0f, 0.0f}, 0.0f, WHITE);
-        } else {
-            DrawRectangle(static_cast<int>(leftX), static_cast<int>(floorY),
-                          static_cast<int>(rightX - leftX), 12, Color{230, 195, 115, 255});
-        }
+        // Minimal dark-wood + warm-gold Infinity Castle beam ledge while deciding final platform art
+        const float w = rightX - leftX;
+        DrawRectangleRounded(Rectangle{leftX - 8.0f, floorY, w + 16.0f, 16.0f},
+                             0.45f, 8, Color{42, 24, 16, 255});
+        DrawRectangleRounded(Rectangle{leftX - 8.0f, floorY, w + 16.0f, 5.0f},
+                             0.6f, 6, Color{218, 158, 72, 255});
     }
 
 private:
     std::array<Texture2D, kTierCount> textures_{};
     Texture2D platform_{};
+    Texture2D bg_{};
 };
 
 class AudioAssets {
