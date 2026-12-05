@@ -30,7 +30,19 @@ target_link_libraries(anime_suika PRIVATE raylib)
 target_include_directories(anime_suika SYSTEM PRIVATE ${raygui_SOURCE_DIR}/src)
 target_compile_options(anime_suika PRIVATE -Wall -Wextra -Wpedantic)
 
-if(MINGW)
+if(EMSCRIPTEN)
+    set_target_properties(anime_suika PROPERTIES
+        OUTPUT_NAME "index"
+        SUFFIX ".html"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/public"
+    )
+    target_link_options(anime_suika PRIVATE
+        "-sUSE_GLFW=3"
+        "-sALLOW_MEMORY_GROWTH=1"
+        "--preload-file" "${CMAKE_SOURCE_DIR}/assets@/assets"
+        "--shell-file" "${CMAKE_SOURCE_DIR}/web/shell.html"
+    )
+elseif(MINGW)
     target_link_options(anime_suika PRIVATE -static-libgcc -static-libstdc++)
 endif()
 
