@@ -99,7 +99,10 @@ inline void drawEvolutionRing(const CharacterAssets& assets, Vector2 mousePos,
     DrawTriangle(vOut, vIn, vTip, trackColor);
 
     DrawText("EVOLVE", static_cast<int>(center.x) - MeasureText("EVOLVE", 16) / 2,
-             static_cast<int>(center.y) - 8, 16, Color{225, 178, 102, 255});
+             static_cast<int>(center.y) - 16, 16, Color{225, 178, 102, 255});
+    const char* powerSub = "Weak -> Strong";
+    DrawText(powerSub, static_cast<int>(center.x) - MeasureText(powerSub, 11) / 2,
+             static_cast<int>(center.y) + 4, 11, Color{255, 242, 214, 210});
 
     // Place Gojo (0) at -45 deg clockwise around to Zeno (9) at 236 deg
     constexpr float kFirstIconDeg = -45.0f;
@@ -134,7 +137,7 @@ inline void drawCharactersBox(const CharacterAssets& assets, Vector2 mousePos,
     const int hdrW = MeasureText("Characters", 18);
     DrawText("Characters", 856 - hdrW / 2, 199, 18, Color{255, 245, 224, 255});
 
-    const Rectangle box{730.0f, 234.0f, 252.0f, 136.0f};
+    const Rectangle box{730.0f, 234.0f, 252.0f, 162.0f};
     drawOpaqueCard(box, Color{24, 16, 13, 255}, Color{205, 145, 62, 255});
 
     constexpr float kIconRadius = 19.0f;
@@ -159,6 +162,28 @@ inline void drawCharactersBox(const CharacterAssets& assets, Vector2 mousePos,
         }
         assets.drawOrbIcon(c, Vec2{iconCenter.x, iconCenter.y}, kIconRadius);
     }
+
+    // Power-order indicator bar ("Weakest  --->  Strongest") at bottom of Characters box
+    const Color barGold{225, 178, 102, 235};
+    DrawText("Weakest", 744, 369, 13, barGold);
+    const int strongW = MeasureText("Strongest", 13);
+    DrawText("Strongest", 968 - strongW, 369, 13, barGold);
+    DrawLine(810, 375, 886, 375, barGold);
+    DrawTriangle(Vector2{893.0f, 375.0f}, Vector2{885.0f, 371.0f}, Vector2{885.0f, 379.0f}, barGold);
+}
+
+inline void drawWatermark(int screenW, int screenH) {
+    const char* text = "(c) 2026 Anurag Gautam";
+    constexpr int kFontSize = 14;
+    const int textW = MeasureText(text, kFontSize);
+    const float boxW = static_cast<float>(textW) + 20.0f;
+    const float boxH = 26.0f;
+    const float x = static_cast<float>(screenW) - boxW - 14.0f;
+    const float y = static_cast<float>(screenH) - boxH - 12.0f;
+
+    DrawRectangleRounded(Rectangle{x, y, boxW, boxH}, 0.35f, 6, Color{18, 12, 10, 140});
+    DrawRectangleRoundedLinesEx(Rectangle{x, y, boxW, boxH}, 0.35f, 6, 1.0f, Color{205, 145, 62, 110});
+    DrawText(text, static_cast<int>(x) + 10, static_cast<int>(y) + 6, kFontSize, Color{255, 242, 214, 185});
 }
 
 inline void drawHoverTooltip(Vector2 mousePos, Character tier, int screenW) {

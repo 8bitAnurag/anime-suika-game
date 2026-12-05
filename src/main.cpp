@@ -141,6 +141,8 @@ inline void runFrame(void* arg) {
         app->assets.drawOrb(orb.tier, orb.pos, 255, orb.angle);
     }
 
+    drawWatermark(GameApp::kScreenWidth, GameApp::kScreenHeight);
+
     if (hoveredTier.has_value()) {
         drawHoverTooltip(mousePos, *hoveredTier, GameApp::kScreenWidth);
     }
